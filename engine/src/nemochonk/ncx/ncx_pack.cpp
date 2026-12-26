@@ -282,6 +282,11 @@ bool Pack::read_sec1(std::string& err, int threads) {
     for (auto& x : th) x.join();
     if (!ok) { anon_free(m, sec_len[1]); err = "Section 1 read failed"; return false; }
     sec1buf = (uint8_t*)m;
+#if !defined(_WIN32)
+    // The experts are read next, 2-3 MB each in order of use: a read-ahead of the file's next megabytes is wasted, and
+    // on a network file system it took four fifths of the bandwidth.
+    posix_fadvise(fd, 0, 0, POSIX_FADV_RANDOM);
+#endif
     return true;
 }
 
