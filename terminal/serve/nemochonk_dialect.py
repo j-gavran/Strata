@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 
 LOGGER = logging.getLogger(__name__)
@@ -532,6 +533,11 @@ def effort_of(kwargs: dict | None) -> str | None:
 #: the answer or the call (the integration pack's guide, 04 section 2.2).  NOT yet checked against the real model: the first real chat decides (set False for the template alone).
 NONE_PREFILL = True
 
+#: STRATA_NEMOCHONK_THINK_FIRST=1 opens the thinking block at the end of the prompt.  The model decides with its first token whether to think, and the longer the context, the more often it answers
+#: without: asked for three lines hidden in 240k tokens it thought first in 5 of 10 replies and was right in 5; with the block opened it was right in 10 of 10.  Off by default: the prompt is
+#: then mistral_common's text.
+THINK_FIRST = os.environ.get("STRATA_NEMOCHONK_THINK_FIRST", "").strip().lower() in ("1", "true", "yes", "on")
+
 
 def finish_prompt(text: str, messages, kwargs: dict, add_generation_prompt: bool = True) -> str:
     """The rendered prompt, plus the empty thinking block when the reasoning is none and the reply is next (the last message is not an assistant's).  A LAST assistant message that makes no
@@ -542,6 +548,8 @@ def finish_prompt(text: str, messages, kwargs: dict, add_generation_prompt: bool
     if (NONE_PREFILL and add_generation_prompt and kwargs.get("reasoning_effort") is None
             and messages and isinstance(messages[-1], dict) and messages[-1].get("role") != "assistant"):
         return text + THINK + THINK_END
+    if THINK_FIRST and add_generation_prompt and last is not None and last.get("role") != "assistant" and kwargs.get("reasoning_effort") is not None:
+        return text + THINK
     return text
 
 
