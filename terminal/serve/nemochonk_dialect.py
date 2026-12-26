@@ -533,7 +533,7 @@ def effort_of(kwargs: dict | None) -> str | None:
 #: the answer or the call (the integration pack's guide, 04 section 2.2).  NOT yet checked against the real model: the first real chat decides (set False for the template alone).
 NONE_PREFILL = True
 
-#: STRATA_NEMOCHONK_THINK_FIRST=1 ends the prompt with [THINK]: on a long one the model often answers without thinking, and wrongly.  Off by default.
+#: STRATA_NEMOCHONK_THINK_FIRST=1 ends the prompt with [THINK]: on a long one the model often answers without thinking, and is wrong more often.  Off by default.
 THINK_FIRST = os.environ.get("STRATA_NEMOCHONK_THINK_FIRST", "").strip().lower() in ("1", "true", "yes", "on")
 
 
