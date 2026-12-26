@@ -533,9 +533,7 @@ def effort_of(kwargs: dict | None) -> str | None:
 #: the answer or the call (the integration pack's guide, 04 section 2.2).  NOT yet checked against the real model: the first real chat decides (set False for the template alone).
 NONE_PREFILL = True
 
-#: STRATA_NEMOCHONK_THINK_FIRST=1 opens the thinking block at the end of the prompt.  The model decides with its first token whether to think, and the longer the context, the more often it answers
-#: without: asked for three lines hidden in 240k tokens it thought first in 5 of 10 replies and was right in 5; with the block opened it was right in 10 of 10.  Off by default: the prompt is
-#: then mistral_common's text.
+#: STRATA_NEMOCHONK_THINK_FIRST=1 ends the prompt with [THINK]: on a long one the model often answers without thinking, and wrongly.  Off by default.
 THINK_FIRST = os.environ.get("STRATA_NEMOCHONK_THINK_FIRST", "").strip().lower() in ("1", "true", "yes", "on")
 
 
